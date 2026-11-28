@@ -12,9 +12,55 @@ using namespace std;
 
 /*@ <answer>
 
- Escribe aquí un comentario general sobre la solución, explicando cómo
- se resuelve el problema y cuál es el coste de la solución, en función
- del tamaño del problema.
+¿Qué pide el ejercicio?: Dados N cordeles (cada uno con su longitud l_i y su
+coste c_i) y una longitud objetivo L, hay que determinar si es posible formar
+una cuerda de longitud exacta L uniendo un subconjunto de esos cordeles (sin
+repetir cordeles ni cortarlos). En caso afirmativo, se pide el número total
+de formas distintas de conseguirlo, el mínimo número de cordeles necesarios
+y el mínimo coste posible. Es una variante del problema de la mochila 0/1:
+los cordeles son los objetos y la longitud L es la capacidad exacta.
+
+Definición de las funciones recursivas (con 0 <= i <= N y 0 <= j <= L):
+- formas(i, j) = número de formas distintas de formar una cuerda de longitud
+  exacta j utilizando un subconjunto de los cordeles 1..i.
+- cordeles(i, j) = mínimo número de cordeles de entre 1..i necesarios para
+  formar una cuerda de longitud exacta j (+Inf si no es posible).
+- coste(i, j) = mínimo coste para formar una cuerda de longitud exacta j
+  utilizando un subconjunto de los cordeles 1..i (+Inf si no es posible).
+
+Llamada inicial: formas(N, L), cordeles(N, L) y coste(N, L), considerando
+los N cordeles y la longitud objetivo L.
+
+Ecuaciones de la recurrencia:
+- Casos base (i = 0, sin cordeles):
+  formas(0, 0) = 1;   formas(0, j) = 0 para 1 <= j <= L
+  cordeles(0, 0) = 0; cordeles(0, j) = +Inf para 1 <= j <= L
+  coste(0, 0) = 0;    coste(0, j) = +Inf para 1 <= j <= L
+
+- Casos recursivos (1 <= i <= N, 0 <= j <= L):
+  Si l_i > j (el cordel i no cabe):
+    formas(i, j) = formas(i - 1, j)
+    cordeles(i, j) = cordeles(i - 1, j)
+    coste(i, j) = coste(i - 1, j)
+  Si l_i <= j (decidimos no usar el cordel i o usarlo una vez):
+    formas(i, j) = formas(i - 1, j) + formas(i - 1, j - l_i)
+    cordeles(i, j) = min(cordeles(i - 1, j), cordeles(i - 1, j - l_i) + 1)
+    coste(i, j) = min(coste(i - 1, j), coste(i - 1, j - l_i) + c_i)
+
+Forma de la matriz y variante utilizada: Cada tabla conceptual tiene N + 1
+filas (cordeles) y L + 1 columnas (longitudes). Usamos programación dinámica
+ascendente. Como cada fila i solo depende de la fila anterior i - 1 (en las
+columnas j y j - l_i) y el problema no pide reconstruir los cordeles elegidos,
+reducimos el espacio a tres vectores unidimensionales de tamaño L + 1
+recorriendo las columnas de derecha a izquierda (desde j = L hasta l_i) para
+no sobrescribir los valores de la fila anterior antes de utilizarlos. Si al
+terminar cordeles[L] == +Inf, la longitud L no es alcanzable y se imprime NO.
+
+Coste en tiempo: O(N * L), ya que se recorren N cordeles y para cada uno se
+actualizan a lo sumo L + 1 posiciones en tiempo constante O(1).
+Coste en espacio adicional: O(L), gracias a la reducción de las tres tablas
+bidimensionales a tres vectores de tamaño L + 1 (más O(N) para almacenar los
+cordeles de entrada).
 
  @ </answer> */
 
